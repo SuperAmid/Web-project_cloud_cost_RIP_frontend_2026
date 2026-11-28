@@ -6,8 +6,8 @@ export interface ProviderRouter {
   description: string;
   bandwidth_mbps: number; // пропускная способность, Мбит/с
   cost_rub: number; // стоимость, ₽
-  image_url: string; // адрес изображения в MinIO; пусто — изображение по умолчанию
-  video_url: string; // адрес видео в MinIO; пусто — видео по умолчанию
+  image_url: string; // /provider-media/... — изображение из MinIO через прокси; пусто — по умолчанию
+  video_url: string; // /provider-media/... — видео из MinIO через прокси; пусто — по умолчанию
   likes_count: number;
   is_liked: 0 | 1; // лайк текущего пользователя (у гостя всегда 0) — только в ленте
   is_own: 0 | 1; // маршрутизатор текущего пользователя — только в списке
@@ -32,6 +32,21 @@ export interface ProviderRoutersFilter {
   minBandwidthMbps: number;
 }
 
+// Веб-сервис отдаёт полные адреса MinIO (http://localhost:9000/provider-media/...).
+// Оставляем только путь /provider-media/..., чтобы изображения и видео тоже шли
+// через прокси сервера фронтенда (маршрут /provider-media в vite.config.ts).
+const MEDIA_PREFIX = "/provider-media/";
+
+export const toProxyMediaUrl = (url: string | null | undefined): string => {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url, window.location.origin);
+    return parsed.pathname.startsWith(MEDIA_PREFIX) ? parsed.pathname + parsed.search : url;
+  } catch {
+    return url;
+  }
+};
+
 // Ответы сгенерированного клиента описаны в Api.ts типами Serializer…; поля там
 // необязательные, поэтому здесь приводим их к типам страниц со значениями по умолчанию.
 type Raw<T> = { [K in keyof T]?: (T[K] extends 0 | 1 ? number : T[K]) | null };
@@ -42,8 +57,8 @@ export const toProviderRouter = (raw: Raw<ProviderRouter>): ProviderRouter => ({
   description: raw.description ?? "",
   bandwidth_mbps: raw.bandwidth_mbps ?? 0,
   cost_rub: raw.cost_rub ?? 0,
-  image_url: raw.image_url ?? "",
-  video_url: raw.video_url ?? "",
+  image_url: toProxyMediaUrl(raw.image_url),
+  video_url: toProxyMediaUrl(raw.video_url),
   likes_count: raw.likes_count ?? 0,
   is_liked: raw.is_liked === 1 ? 1 : 0,
   is_own: raw.is_own === 1 ? 1 : 0,
@@ -60,6 +75,6 @@ export const toProviderRouterDraft = (
   status: raw.status ?? "",
   bandwidth_mbps: raw.bandwidth_mbps ?? 0,
   cost_rub: raw.cost_rub ?? 0,
-  image_url: raw.image_url ?? "",
-  video_url: raw.video_url ?? "",
+  image_url: toProxyMediaUrl(raw.image_url),
+  video_url: toProxyMediaUrl(raw.video_url),
 });

@@ -10,10 +10,17 @@ export default defineConfig({
     // только ::1, а браузер ищет localhost по 127.0.0.1 и не находит страницу.
     host: true,
     strictPort: true,
-    // Прокси к веб-сервису на Go: запросы фронтенда на /api уходят на :8080, CORS не нужен.
+    // Обратный прокси через сервер фронтенда, CORS не нужен:
+    //  /api            → веб-сервис на Go (:8080);
+    //  /provider-media → S3-хранилище MinIO (:9000), бакет с изображениями и видео.
+    // Браузер обращается только к :3000. Адреса — явно IPv4: на Windows localhost может уйти в ::1.
     proxy: {
       "/api": {
-        target: "http://127.0.0.1:8080", // явно IPv4: на Windows localhost может уйти в ::1
+        target: "http://127.0.0.1:8080",
+        changeOrigin: true,
+      },
+      "/provider-media": {
+        target: "http://127.0.0.1:9000",
         changeOrigin: true,
       },
     },

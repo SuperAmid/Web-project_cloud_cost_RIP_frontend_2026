@@ -646,18 +646,21 @@ body {
   color: var(--red-dark);
 }
 
-/* Превью изображения и видео на странице добавления */
-.draft-media {
+/* Добавление: поле выбора файла и под ним превью, изображение и видео друг под другом */
+.media-field {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.media-field .form-label {
+  margin-bottom: 0;
 }
 
 .draft-image,
 .draft-video {
   width: 100%;
-  aspect-ratio: 4 / 3;
+  aspect-ratio: 16 / 9;
   object-fit: cover;
   border: 1px solid var(--line);
   border-radius: 5px;

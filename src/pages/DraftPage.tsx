@@ -107,8 +107,12 @@ export const DraftPage: FC = () => {
         </div>
       ) : draft ? (
         <Form className="form-card" onSubmit={handlePublish}>
-          <div className="draft-media">
+          <div className="media-field">
+            <span className="form-label">Изображение (сохранено в MinIO)</span>
             <RouterImage className="draft-image" src={draft.image_url} alt={draft.name} />
+          </div>
+          <div className="media-field">
+            <span className="form-label">Видео (сохранено в MinIO)</span>
             <video className="draft-video" src={draft.video_url} muted loop autoPlay playsInline />
           </div>
           <p className="draft-name">
@@ -164,7 +168,8 @@ export const DraftPage: FC = () => {
               onChange={(event) => setName(event.target.value)}
             />
           </Form.Group>
-          <Form.Group className="mb-3" controlId="image">
+          {/* Изображение: выбор файла и сразу под ним превью */}
+          <Form.Group className="media-field" controlId="image">
             <Form.Label>Изображение (jpg, png, webp, svg до 10 МБ)</Form.Label>
             <Form.Control
               type="file"
@@ -172,8 +177,14 @@ export const DraftPage: FC = () => {
               accept=".jpg,.jpeg,.png,.webp,.svg"
               onChange={pickFile(setImage)}
             />
+            {imagePreview ? (
+              <RouterImage className="draft-image" src={imagePreview} alt="Выбранное изображение" />
+            ) : (
+              <div className="draft-image draft-placeholder">Изображение не выбрано</div>
+            )}
           </Form.Group>
-          <Form.Group className="mb-3" controlId="video">
+          {/* Видео: выбор файла и сразу под ним превью */}
+          <Form.Group className="media-field" controlId="video">
             <Form.Label>Видео (mp4, webm, mov до 50 МБ)</Form.Label>
             <Form.Control
               type="file"
@@ -181,15 +192,12 @@ export const DraftPage: FC = () => {
               accept=".mp4,.webm,.mov"
               onChange={pickFile(setVideo)}
             />
-          </Form.Group>
-          <div className="draft-media">
-            <RouterImage className="draft-image" src={imagePreview} alt="Выбранное изображение" />
             {videoPreview ? (
               <video className="draft-video" src={videoPreview} muted loop autoPlay playsInline />
             ) : (
               <div className="draft-video draft-placeholder">Видео не выбрано</div>
             )}
-          </div>
+          </Form.Group>
           {error && <Alert variant="danger">{error}</Alert>}
           <Button className="action-button" type="submit" disabled={saving}>
             {saving ? "Загрузка…" : "Далее"}
