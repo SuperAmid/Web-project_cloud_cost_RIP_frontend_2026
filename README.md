@@ -20,7 +20,7 @@ npm run dev
 
 ## ЛР7: адаптивность, PWA, GitHub Pages, HTTPS
 
-Приложение на GitHub Pages (только mock): **https://superamid.github.io/web-project_cloud_cost_rip_frontend_2026/**
+Приложение на GitHub Pages (только mock): **https://superamid.github.io/Web-project_cloud_cost_RIP_frontend_2026/**
 
 Ветки ЛР7:
 
@@ -32,7 +32,7 @@ npm run dev
 
 ### GitHub Pages
 
-На Pages нет веб-сервиса, поэтому сборка делается в режиме `pages` (`vite build --mode pages`): базовый адрес `/web-project_cloud_cost_rip_frontend_2026/` (`base` в `vite.config.ts`, `basename` у `BrowserRouter`), данные — сразу из коллекции mock-объектов (`MOCK_ONLY` в `src/modules/target.ts`), картинки mock — из `public/mock`. Копия `index.html` сохраняется как `404.html`, чтобы по прямой ссылке открывалась любая страница.
+На Pages нет веб-сервиса, поэтому сборка делается в режиме `pages` (`vite build --mode pages`): базовый адрес `/Web-project_cloud_cost_RIP_frontend_2026/` (`base` в `vite.config.ts`, `basename` у `BrowserRouter`), данные — сразу из коллекции mock-объектов (`MOCK_ONLY` в `src/modules/target.ts`), картинки mock — из `public/mock`. Копия `index.html` сохраняется как `404.html`, чтобы по прямой ссылке открывалась любая страница.
 
 ```bash
 npm run deploy      # predeploy: сборка в режиме pages → gh-pages -d dist (ветка gh-pages)

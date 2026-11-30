@@ -8,8 +8,8 @@ import { VitePWA } from "vite-plugin-pwa";
 const root = path.dirname(fileURLToPath(import.meta.url));
 
 // Имя репозитория: на GitHub Pages приложение открывается по адресу
-// https://superamid.github.io/web-project_cloud_cost_rip_frontend_2026/
-const REPO = "web-project_cloud_cost_rip_frontend_2026";
+// https://superamid.github.io/Web-project_cloud_cost_RIP_frontend_2026/
+const REPO = "Web-project_cloud_cost_RIP_frontend_2026";
 
 // HTTPS для сервера Vite (реверс-прокси). Сертификаты создаются командой mkcert
 // (см. README) и лежат в корне проекта: cert.key — закрытый ключ, cert.crt — сертификат.
