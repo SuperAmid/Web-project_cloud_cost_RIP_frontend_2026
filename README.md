@@ -30,6 +30,10 @@ npm run dev
 | `gh-pages` | фронтенд | собранное приложение для GitHub Pages — создаётся командой `npm run deploy` |
 | `bundle` | бэкенд | собранный фронтенд (`npm run build`) в папке `bundle/`, его отдаёт веб-сервис на Go |
 
+### Диаграмма развёртывания
+
+![Диаграмма развёртывания](docs/deployment.png)
+
 ### GitHub Pages
 
 На Pages нет веб-сервиса, поэтому сборка делается в режиме `pages` (`vite build --mode pages`): базовый адрес `/Web-project_cloud_cost_RIP_frontend_2026/` (`base` в `vite.config.ts`, `basename` у `BrowserRouter`), данные — сразу из коллекции mock-объектов (`MOCK_ONLY` в `src/modules/target.ts`), картинки mock — из `public/mock`. Копия `index.html` сохраняется как `404.html`, чтобы по прямой ссылке открывалась любая страница.
