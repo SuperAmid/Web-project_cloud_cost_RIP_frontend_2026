@@ -6,8 +6,14 @@ import { MOCK_ONLY } from "../modules/target";
 import { ProviderRouter, toProviderRouter } from "../modules/types";
 import { loggedOut } from "./authSlice";
 
-// Лента: одна карточка маршрутизатора
+// Лента: одна карточка маршрутизатора. При загрузке приложения создаётся сессия ленты:
+// бэкенд кладёт в Redis 100 случайных неповторяющихся маршрутизаторов с номерами 1–100,
+// «Следующий» берёт карточку с номером position + 1, после 100-й — новый набор.
 interface FeedState {
+  session: string | null; // ключ сессии ленты в Redis (null — mock или веб-сервис недоступен)
+  position: number; // номер текущей карточки в наборе, 0 — ещё не открывали
+  size: number; // карточек в наборе
+  batch: number; // номер набора
   item: ProviderRouter | null;
   loading: boolean;
   notFound: boolean;
@@ -16,6 +22,10 @@ interface FeedState {
 }
 
 const initialState: FeedState = {
+  session: null,
+  position: 0,
+  size: 0,
+  batch: 0,
   item: null,
   loading: false,
   notFound: false,
@@ -23,22 +33,51 @@ const initialState: FeedState = {
   error: null,
 };
 
-// 2. GET /api/provider_routers/feed[?id=…[&next=true]] — первая, по id или следующая карточка
+// POST /api/provider_routers/feed/session — новая лента сессии в Redis (при загрузке приложения)
+export const createFeedSession = createAsyncThunk<
+  { session: string; size: number; batch: number } | null
+>("feed/session", async () => {
+  if (MOCK_ONLY) return null;
+  try {
+    const { data } = await api.providerRouters.createProviderRouterFeedSession();
+    return { session: data.session ?? "", size: data.size ?? 0, batch: data.batch ?? 1 };
+  } catch {
+    return null; // без сессии лента работает по id, как раньше
+  }
+});
+
+interface FeedResult {
+  item: ProviderRouter | null;
+  fromMock: boolean;
+  position?: number;
+  size?: number;
+  batch?: number;
+}
+
+// 2. GET /api/provider_routers/feed?session=…&position=… — карточка с номером из набора сессии;
+//    GET /api/provider_routers/feed[?id=…[&next=true]] — первая, по id или следующая карточка
 export const fetchFeed = createAsyncThunk<
-  { item: ProviderRouter | null; fromMock: boolean },
-  { id?: number; next?: boolean },
+  FeedResult,
+  { id?: number; next?: boolean; session?: string; position?: number },
   { rejectValue: string }
->("feed/fetch", async ({ id, next }, { rejectWithValue }) => {
+>("feed/fetch", async ({ id, next, session, position }, { rejectWithValue }) => {
   // GitHub Pages: веб-сервиса нет — сразу mock
   if (MOCK_ONLY) {
     return { item: (await getProviderRouterFeedMock(id, next)) ?? null, fromMock: true };
   }
   try {
-    const { data } = await api.providerRouters.getProviderRouterFeed({
-      ...(id !== undefined ? { id } : {}),
-      ...(next ? { next: true } : {}),
-    });
-    return { item: toProviderRouter(data), fromMock: false };
+    const { data } = await api.providerRouters.getProviderRouterFeed(
+      session && id === undefined
+        ? { session, position: position ?? 1 }
+        : { ...(id !== undefined ? { id } : {}), ...(next ? { next: true } : {}) },
+    );
+    return {
+      item: toProviderRouter(data),
+      fromMock: false,
+      position: data.feed_position,
+      size: data.feed_size,
+      batch: data.feed_batch,
+    };
   } catch (error) {
     if (errorStatus(error) === 404) {
       return { item: null, fromMock: false };
@@ -74,6 +113,13 @@ const feedSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
+      .addCase(createFeedSession.fulfilled, (state, action) => {
+        if (!action.payload) return;
+        state.session = action.payload.session;
+        state.size = action.payload.size;
+        state.batch = action.payload.batch;
+        state.position = 0;
+      })
       .addCase(fetchFeed.pending, (state) => {
         state.loading = true;
         state.error = null;
@@ -83,6 +129,11 @@ const feedSlice = createSlice({
         state.item = action.payload.item;
         state.notFound = action.payload.item === null;
         state.fromMock = action.payload.fromMock;
+        if (action.payload.position) {
+          state.position = action.payload.position;
+          state.size = action.payload.size ?? state.size;
+          state.batch = action.payload.batch ?? state.batch;
+        }
       })
       .addCase(fetchFeed.rejected, (state, action) => {
         state.loading = false;

@@ -700,3 +700,26 @@ body {
     max-height: 320px;
   }
 }
+
+/* ---------- Пагинация плитки (доп. задание «Индексы в БД») ---------- */
+.page-stats {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.router-pagination {
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 18px 0 8px;
+}
+
+.router-pagination .page-link {
+  color: var(--purple);
+}
+
+.router-pagination .active > .page-link {
+  background: var(--purple);
+  border-color: var(--purple);
+  color: #fff;
+}

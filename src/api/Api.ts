@@ -45,6 +45,18 @@ export interface SerializerProviderRouterFeedItem {
   name?: string;
   published_at?: string;
   video_url?: string;
+  feed_batch?: number;
+  feed_position?: number;
+  feed_size?: number;
+}
+
+export interface SerializerProviderRouterFeedSession {
+  /** номер набора: после просмотра 100 карточек формируется следующий */
+  batch?: number;
+  /** ключ сессии (без авторизации) */
+  session?: string;
+  /** карточек в наборе */
+  size?: number;
 }
 
 export interface SerializerProviderRouterLikeRequest {
@@ -68,6 +80,20 @@ export interface SerializerProviderRouterListItem {
   name?: string;
   published_at?: string;
   video_url?: string;
+}
+
+export interface SerializerProviderRouterListPage {
+  data?: SerializerProviderRouterListItem[];
+  /** записей на странице */
+  limit?: number;
+  /** номер страницы, с 1 */
+  page?: number;
+  /** всего страниц */
+  pages?: number;
+  /** время запросов к БД (COUNT и выборка страницы), мс */
+  query_ms?: number;
+  /** всего записей по фильтру */
+  total?: number;
 }
 
 export interface SerializerProviderRouterPublishRequest {
@@ -362,11 +388,11 @@ export class Api<
   };
   providerRouters = {
     /**
-     * @description Только опубликованные, фильтры выполняются в БД. is_own = 1, если создатель — текущий пользователь (для гостя 0). Доступно без авторизации.
+     * @description Только опубликованные, фильтры, COUNT и LIMIT/OFFSET выполняются в БД. Ответ — страница: data, total, page, limit, pages и query_ms — время запросов к БД. is_own = 1, если создатель — текущий пользователь (для гостя 0). Доступно без авторизации.
      *
      * @tags provider_routers
      * @name GetProviderRouters
-     * @summary Список маршрутизаторов
+     * @summary Список маршрутизаторов (страница)
      * @request GET:/provider_routers
      * @secure
      */
@@ -376,19 +402,21 @@ export class Api<
         min_bandwidth_mbps?: number;
         /** Максимальная стоимость, ₽ */
         max_cost_rub?: number;
+        /** Номер страницы, с 1 (по умолчанию 1) */
+        page?: number;
+        /** Записей на странице, 1–100 (по умолчанию 12) */
+        limit?: number;
       },
       params: RequestParams = {},
     ) =>
-      this.request<SerializerProviderRouterListItem[], SerializerErrorResponse>(
-        {
-          path: `/provider_routers`,
-          method: "GET",
-          query: query,
-          secure: true,
-          format: "json",
-          ...params,
-        },
-      ),
+      this.request<SerializerProviderRouterListPage, SerializerErrorResponse>({
+        path: `/provider_routers`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
 
     /**
      * @description Файлы сохраняются в MinIO под латинскими именами, создатель — пользователь из токена.
@@ -445,7 +473,7 @@ export class Api<
       }),
 
     /**
-     * @description Без id — первая опубликованная, с id — эта, с id и next=true — следующая (после последней — первая). is_liked = 1, если текущий пользователь лайкнул (для гостя 0). Доступно без авторизации.
+     * @description С session (без id) — карточка с номером position из набора сессии в Redis; после 100-й формируется новый набор. Без id — первая опубликованная, с id — эта, с id и next=true — следующая (после последней — первая). is_liked = 1, если текущий пользователь лайкнул (для гостя 0). Доступно без авторизации.
      *
      * @tags provider_routers
      * @name GetProviderRouterFeed
@@ -459,6 +487,10 @@ export class Api<
         id?: number;
         /** Следующая после id */
         next?: boolean;
+        /** Лента сессии из Redis (POST /provider_routers/feed/session) */
+        session?: string;
+        /** Номер карточки в наборе сессии, с 1 */
+        position?: number;
       },
       params: RequestParams = {},
     ) =>
@@ -467,6 +499,22 @@ export class Api<
         method: "GET",
         query: query,
         secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Формируется при загрузке приложения: 100 случайных неповторяющихся опубликованных маршрутизаторов с порядковыми номерами 1–100 сохраняются в Redis (provider_routers:feed:<session>). Авторизация не нужна.
+     *
+     * @tags provider_routers
+     * @name CreateProviderRouterFeedSession
+     * @summary Новая лента сессии в Redis
+     * @request POST:/provider_routers/feed/session
+     */
+    createProviderRouterFeedSession: (params: RequestParams = {}) =>
+      this.request<SerializerProviderRouterFeedSession, SerializerErrorResponse>({
+        path: `/provider_routers/feed/session`,
+        method: "POST",
         format: "json",
         ...params,
       }),

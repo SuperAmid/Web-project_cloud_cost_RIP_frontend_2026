@@ -2,6 +2,7 @@ import { FC, useEffect } from "react";
 import { Alert, Spinner } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { BandwidthFilter } from "../components/BandwidthFilter";
+import { Pagination } from "../components/Pagination";
 import { ProviderRouterTile } from "../components/ProviderRouterTile";
 import { MOCK_ONLY } from "../modules/target";
 import { ROUTES } from "../Routes";
@@ -10,6 +11,7 @@ import {
   deleteProviderRouter,
   fetchProviderRouters,
   filterApplied,
+  pageChanged,
   sliderChanged,
 } from "../store/providerRoutersSlice";
 
@@ -20,15 +22,19 @@ export const ProviderRoutersPage: FC = () => {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const isAuth = useIsAuth();
-  const { sliderValue, minBandwidthMbps, items, loading, fromMock, error } = useAppSelector(
-    (state) => state.providerRouters,
-  );
+  const { sliderValue, minBandwidthMbps, page, pages, total, queryMs, items, loading, fromMock, error } =
+    useAppSelector((state) => state.providerRouters);
 
-  // Список загружается при открытии страницы, после применения фильтра и после входа/выхода
-  // (от токена зависит is_own)
+  // Страница загружается при открытии, после применения фильтра, смены страницы и входа/выхода
+  // (от токена зависит is_own). Фильтр и номер страницы хранятся в Redux.
   useEffect(() => {
-    dispatch(fetchProviderRouters(minBandwidthMbps));
-  }, [dispatch, minBandwidthMbps, isAuth]);
+    dispatch(fetchProviderRouters({ minBandwidthMbps, page }));
+  }, [dispatch, minBandwidthMbps, page, isAuth]);
+
+  const handleDelete = async (id: number) => {
+    await dispatch(deleteProviderRouter(id));
+    dispatch(fetchProviderRouters({ minBandwidthMbps, page })); // страница дополняется следующей карточкой
+  };
 
   return (
     <div className="page-grid-content">
@@ -55,6 +61,17 @@ export const ProviderRoutersPage: FC = () => {
 
       {error && <Alert variant="danger">{error}</Alert>}
 
+      <p className="page-stats">
+        Найдено: <b>{total.toLocaleString("ru-RU")}</b> · страница {pages ? page : 0} из{" "}
+        {pages.toLocaleString("ru-RU")}
+        {queryMs !== null && (
+          <>
+            {" "}
+            · запрос к БД: <b>{queryMs.toFixed(1)} мс</b>
+          </>
+        )}
+      </p>
+
       {loading ? (
         <div className="page-loader">
           <Spinner animation="border" />
@@ -68,12 +85,14 @@ export const ProviderRoutersPage: FC = () => {
               key={item.id}
               {...item}
               canDelete={isAuth && item.is_own === 1}
-              onDelete={() => dispatch(deleteProviderRouter(item.id))}
+              onDelete={() => handleDelete(item.id)}
               onClick={() => navigate(`${ROUTES.FEED}/${item.id}`)}
             />
           ))}
         </section>
       )}
+
+      <Pagination page={page} pages={pages} onChange={(n) => dispatch(pageChanged(n))} />
     </div>
   );
 };
