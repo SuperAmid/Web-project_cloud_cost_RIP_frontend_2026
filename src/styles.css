@@ -40,11 +40,15 @@ body {
   font: 16px/1.4 Arial, sans-serif;
 }
 
-/* ---------- Layout: экран телефона ---------- */
+/* ---------- Layout (ЛР7: адаптивность) ---------- */
 
-/* На телефоне .phone занимает весь экран; на компьютере (шире 520 px)
-   показывается как телефон: рамка 390×844 по центру, прокрутка внутри,
-   нижняя навигация прижата к низу экрана телефона. */
+/* Точки перехода (ширина окна):
+     < 360 px          — узкий телефон: плитка в 1 столбец;
+     360 – 767 px      — телефон: 2 столбца, навигация внизу экрана;
+     768 – 991 px      — планшет: 3 столбца, навигация сверху;
+     992 px и больше   — компьютер: 4 столбца, содержимое не шире 1200 px.
+   .phone — колонка во всю высоту экрана: содержимое прокручивается,
+   навигация всегда видна. */
 .phone {
   display: flex;
   flex-direction: column;
@@ -61,25 +65,36 @@ body {
   padding: 16px;
 }
 
-@media (min-width: 520px) {
-  body {
-    display: grid;
-    place-items: center;
-    min-height: 100vh;
-    background: #E4E4EA;
+/* Страницы плитки, входа и добавления — по центру, не шире 1200 px */
+.page-grid-content {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+  .phone-shell {
+    padding: 24px 32px;
   }
 
-  #root {
-    display: contents;
+  /* навигация переезжает наверх, иконка и подпись в одну строку */
+  .bottom-nav {
+    order: -1;
   }
 
-  .phone {
-    width: 390px;
-    height: min(844px, calc(100vh - 40px));
-    border: 10px solid var(--ink);
-    border-radius: 34px;
-    box-shadow: 0 18px 40px #10182840;
-    overflow: hidden;
+  .bottom-nav-items {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .bottom-nav .nav-link {
+    flex-direction: row;
+    justify-content: center;
+    gap: 8px;
+    font-size: 0.95rem;
+  }
+
+  .page-header h1 {
+    font-size: 2.6rem;
   }
 }
 
@@ -360,9 +375,10 @@ body {
 
 /* ---------- Router grid ---------- */
 
+/* Плитка: число столбцов зависит от ширины экрана (см. медиазапросы в конце файла) */
 .provider_router_grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* телефон 360–767 px: 2 столбца */
   gap: 12px;
   margin-top: 18px;
 }
@@ -415,97 +431,6 @@ body {
 
 .empty-state {
   color: var(--muted);
-}
-
-/* ---------- Строка состояния телефона (только в рамке на компьютере) ---------- */
-
-.status-bar {
-  display: none;
-}
-
-@media (min-width: 520px) {
-  .status-bar {
-    position: relative;
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 34px;
-    padding: 0 22px 0 26px;
-    background: var(--canvas);
-    color: var(--ink);
-    font-size: 0.82rem;
-    font-weight: 800;
-  }
-
-  /* Камера — «капля» по центру экрана */
-  .sb-camera {
-    position: absolute;
-    left: 50%;
-    top: 8px;
-    width: 14px;
-    height: 14px;
-    margin-left: -7px;
-    border-radius: 50%;
-    background: #0B0F19;
-    box-shadow: inset 0 0 0 3px #1E2638;
-  }
-
-  .sb-icons {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-  }
-
-  .sb-icons svg {
-    height: 11px;
-    fill: currentColor;
-  }
-
-  .sb-battery {
-    position: relative;
-    width: 24px;
-    height: 12px;
-    padding: 1.5px;
-    border: 1.5px solid currentColor;
-    border-radius: 3px;
-  }
-
-  .sb-battery::after {
-    content: "";
-    position: absolute;
-    right: -4px;
-    top: 3px;
-    width: 2px;
-    height: 4px;
-    border-radius: 0 1px 1px 0;
-    background: currentColor;
-  }
-
-  .sb-level {
-    display: block;
-    width: 87%;
-    height: 100%;
-    border-radius: 1px;
-    background: currentColor;
-  }
-
-  .sb-percent {
-    font-size: 0.74rem;
-  }
-
-  /* На ленте строка состояния поверх тёмного видео */
-  .page-feed .status-bar {
-    background: #0B0F19;
-    color: #fff;
-  }
-}
-
-@media (min-width: 520px) {
-  .page-feed .sb-camera {
-    background: #000;
-    box-shadow: inset 0 0 0 3px #2A3550, 0 0 0 1.5px #FFFFFF33;
-  }
 }
 
 /* ---------- React: плитка, лента, загрузка, 404 ---------- */
@@ -676,4 +601,102 @@ body {
 
 .draft-name {
   margin: 0 0 8px;
+}
+
+/* ============================================================
+   ЛР7: адаптивность трёх страниц — плитка, лента, добавление
+   ============================================================ */
+
+/* ---- Плитка маршрутизаторов: столбцы, размер карточки и картинки ---- */
+
+/* узкий телефон (< 360 px): 1 столбец, карточка во всю ширину */
+@media (max-width: 359px) {
+  .provider_router_grid {
+    grid-template-columns: 1fr;
+  }
+
+  .provider_router_tile .tile-image {
+    height: 150px;
+  }
+}
+
+/* планшет (768–991 px): 3 столбца, картинка 140 px, отступы 16 px */
+@media (min-width: 768px) {
+  .provider_router_grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .provider_router_tile .tile-image {
+    height: 140px;
+  }
+
+  /* фильтр — в одну строку: подпись, слайдер, кнопка */
+  .filter-form {
+    grid-template-columns: 300px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 16px;
+  }
+}
+
+/* компьютер (≥ 992 px): 4 столбца, картинка 160 px, отступы 20 px;
+   при ширине содержимого 1200 px карточка ≈ 285 px */
+@media (min-width: 992px) {
+  .provider_router_grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .provider_router_tile .tile-image {
+    height: 160px;
+  }
+
+  .provider_router_tile .card-title {
+    font-size: 1.1rem;
+  }
+}
+
+/* ---- Лента ---- */
+
+/* планшет и компьютер: карточка ленты по центру, не шире 960 px, со скруглением;
+   правая колонка с параметрами шире (160 px), заголовок крупнее */
+@media (min-width: 768px) {
+  .page-feed .phone-shell {
+    padding: 24px;
+  }
+
+  .feed-card {
+    max-width: 960px;
+    margin: 0 auto;
+    border-radius: 12px;
+  }
+
+  .feed-content {
+    grid-template-columns: minmax(0, 1fr) 160px;
+    padding: 28px;
+    gap: 20px;
+  }
+
+  .feed-content h1 {
+    font-size: 2.6rem;
+  }
+
+  .metric strong {
+    font-size: 1rem;
+  }
+}
+
+/* ---- Добавление ---- */
+
+/* планшет и компьютер: форма не шире 720 px по центру;
+   превью изображения и видео остаются под своими полями выбора файла */
+@media (min-width: 768px) {
+  .form-card {
+    max-width: 720px;
+  }
+
+  .draft-image,
+  .draft-video {
+    max-height: 320px;
+  }
 }

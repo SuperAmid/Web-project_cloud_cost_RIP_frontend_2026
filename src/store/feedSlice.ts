@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import { api } from "../api";
 import { errorMessage, errorStatus, isBackendDown } from "../api/errors";
 import { getProviderRouterFeedMock } from "../modules/providerRoutersApi";
+import { MOCK_ONLY } from "../modules/target";
 import { ProviderRouter, toProviderRouter } from "../modules/types";
 import { loggedOut } from "./authSlice";
 
@@ -28,6 +29,10 @@ export const fetchFeed = createAsyncThunk<
   { id?: number; next?: boolean },
   { rejectValue: string }
 >("feed/fetch", async ({ id, next }, { rejectWithValue }) => {
+  // GitHub Pages: веб-сервиса нет — сразу mock
+  if (MOCK_ONLY) {
+    return { item: (await getProviderRouterFeedMock(id, next)) ?? null, fromMock: true };
+  }
   try {
     const { data } = await api.providerRouters.getProviderRouterFeed({
       ...(id !== undefined ? { id } : {}),

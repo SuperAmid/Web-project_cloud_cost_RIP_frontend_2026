@@ -10,3 +10,9 @@ dist-ssr
 .idea
 .DS_Store
 npm-debug.log*
+
+# HTTPS: закрытые ключи и сертификаты mkcert в репозиторий не выкладываются
+*.key
+*.crt
+*.pem
+dev-dist

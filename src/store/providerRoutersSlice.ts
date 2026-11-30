@@ -2,6 +2,7 @@ import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { api } from "../api";
 import { errorMessage, isBackendDown } from "../api/errors";
 import { getProviderRoutersMock } from "../modules/providerRoutersApi";
+import { MOCK_ONLY } from "../modules/target";
 import { ProviderRouter, toProviderRouter } from "../modules/types";
 import { loggedOut } from "./authSlice";
 
@@ -31,6 +32,10 @@ export const fetchProviderRouters = createAsyncThunk<
   number,
   { rejectValue: string }
 >("providerRouters/fetch", async (minBandwidthMbps, { rejectWithValue }) => {
+  // GitHub Pages: веб-сервиса нет — сразу mock
+  if (MOCK_ONLY) {
+    return { items: await getProviderRoutersMock({ minBandwidthMbps }), fromMock: true };
+  }
   try {
     const { data } = await api.providerRouters.getProviderRouters(
       minBandwidthMbps ? { min_bandwidth_mbps: minBandwidthMbps } : {},

@@ -96,7 +96,7 @@ export const DraftPage: FC = () => {
   return (
     <div className="page-grid-content">
       <header className="page-header">
-        <p className="eyebrow">Сеть провайдера · ЛР6</p>
+        <p className="eyebrow">Сеть провайдера · ЛР7</p>
         <h1>Добавление</h1>
         <p>{draft ? "Шаг 2 из 2: заполните поля и опубликуйте." : "Шаг 1 из 2: название, изображение и видео."}</p>
       </header>

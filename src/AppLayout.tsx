@@ -1,11 +1,10 @@
 import { FC } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { BottomNav } from "./components/BottomNav";
-import { StatusBar } from "./components/StatusBar";
 import { ROUTES } from "./Routes";
 
-// Общая обёртка всех страниц: «телефон» со строкой состояния, содержимое
-// текущей страницы (Outlet) и нижняя навигация.
+// Общая обёртка всех страниц: содержимое текущей страницы (Outlet) и навигация.
+// На телефоне навигация внизу экрана, на планшете и компьютере — сверху (styles.css).
 export const AppLayout: FC = () => {
   const { pathname } = useLocation();
   // класс страницы: лента — видео во весь экран и тёмная строка состояния
@@ -13,7 +12,6 @@ export const AppLayout: FC = () => {
 
   return (
     <div className={`phone ${pageClass}`}>
-      <StatusBar />
       <main className="phone-shell">
         <Outlet />
       </main>

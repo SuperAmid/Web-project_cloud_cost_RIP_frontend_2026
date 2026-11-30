@@ -5,11 +5,13 @@ import { FeedPage } from "./pages/FeedPage";
 import { LoginPage } from "./pages/LoginPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ProviderRoutersPage } from "./pages/ProviderRoutersPage";
+import { BASE_URL } from "./modules/target";
 import { ROUTES } from "./Routes";
 
 function App() {
   return (
-    <BrowserRouter>
+    // basename: на GitHub Pages адреса страниц начинаются с /<репозиторий>/
+    <BrowserRouter basename={BASE_URL.replace(/\/$/, "") || "/"}>
       <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<Navigate to={ROUTES.FEED} replace />} />

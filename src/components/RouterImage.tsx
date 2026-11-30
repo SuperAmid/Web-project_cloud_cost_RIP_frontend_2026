@@ -1,8 +1,9 @@
 import { FC, useEffect, useState } from "react";
+import { publicUrl } from "../modules/target";
 import { Image } from "react-bootstrap";
 
 // Изображение по умолчанию лежит в самом проекте: public/router-default.jpg
-export const DEFAULT_IMAGE = "/router-default.jpg";
+export const DEFAULT_IMAGE = publicUrl("router-default.jpg");
 
 interface Props {
   src: string; // image_url маршрутизатора, может быть пустым

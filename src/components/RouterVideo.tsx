@@ -1,8 +1,9 @@
 import { FC, useEffect, useState } from "react";
+import { publicUrl } from "../modules/target";
 import { DEFAULT_IMAGE } from "./RouterImage";
 
 // Видео по умолчанию лежит в самом проекте: public/router-default.mp4
-export const DEFAULT_VIDEO = "/router-default.mp4";
+export const DEFAULT_VIDEO = publicUrl("router-default.mp4");
 
 interface Props {
   src: string; // video_url маршрутизатора, может быть пустым

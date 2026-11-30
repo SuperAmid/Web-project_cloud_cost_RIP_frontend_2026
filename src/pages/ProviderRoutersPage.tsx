@@ -3,6 +3,7 @@ import { Alert, Spinner } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import { BandwidthFilter } from "../components/BandwidthFilter";
 import { ProviderRouterTile } from "../components/ProviderRouterTile";
+import { MOCK_ONLY } from "../modules/target";
 import { ROUTES } from "../Routes";
 import { useAppDispatch, useAppSelector, useIsAuth } from "../store";
 import {
@@ -12,7 +13,7 @@ import {
   sliderChanged,
 } from "../store/providerRoutersSlice";
 
-// Плитка: опубликованные маршрутизаторы в 2 столбца и фильтр по пропускной способности.
+// Плитка: опубликованные маршрутизаторы (2–4 столбца в зависимости от ширины экрана, styles.css) и фильтр по пропускной способности.
 // Значение слайдера и применённый фильтр хранятся в Redux, поэтому сохраняются
 // при переходе на другие страницы и обратно.
 export const ProviderRoutersPage: FC = () => {
@@ -32,10 +33,12 @@ export const ProviderRoutersPage: FC = () => {
   return (
     <div className="page-grid-content">
       <header className="page-header">
-        <p className="eyebrow">Сеть провайдера · ЛР6</p>
+        <p className="eyebrow">Сеть провайдера · ЛР7</p>
         <h1>Маршрутизаторы</h1>
         <p>
-          {fromMock
+          {MOCK_ONLY
+            ? "GitHub Pages: показаны mock-данные."
+            : fromMock
             ? "Веб-сервис недоступен — показаны mock-данные."
             : "Показаны опубликованные маршрутизаторы."}
         </p>
