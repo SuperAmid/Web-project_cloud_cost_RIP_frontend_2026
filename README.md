@@ -55,8 +55,8 @@ npm run deploy      # predeploy: сборка в режиме pages → gh-pages
 ```bash
 npm install -g mkcert
 mkcert create-ca                                                  # ca.key, ca.crt — свой центр сертификации
-mkcert create-cert --domains localhost,127.0.0.1,192.168.1.5      # cert.key, cert.crt; 192.168.1.5 — IP ноутбука (ipconfig)
-npm run dev                                                       # → https://localhost:3000 и https://192.168.1.5:3000
+mkcert create-cert --domains localhost 127.0.0.1 192.168.0.225  # cert.key, cert.crt; адреса через пробел, 192.168.0.225 — IP ноутбука (ipconfig)
+npm run dev                                                       # → https://localhost:3000 и https://192.168.0.225:3000
 ```
 
 Если файлов `cert.key` и `cert.crt` нет, сервер работает по HTTP. Чтобы браузер доверял сертификату, `ca.crt` устанавливается как корневой: на Windows — двойной щелчок → «Установить сертификат» → «Доверенные корневые центры сертификации»; на Android — Настройки → Безопасность → Шифрование и учётные данные → Установить сертификат → Сертификат ЦС.
